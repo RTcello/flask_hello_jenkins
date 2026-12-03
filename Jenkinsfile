@@ -48,7 +48,7 @@ spec:
         stage('Build image') {
             steps {
                 container('docker') {
-                    sh "dockerd --insecure-registry=10.96.44.223:5000 > /tmp/dockerd.log 2>&1 &"
+                    sh "dockerd --insecure-registry=10.96.44.223:5000 --dns 8.8.8.8 --dns 1.1.1.1 > /tmp/dockerd.log 2>&1 &"
                     sh "sleep 10"
                     sh "docker build -t 10.96.44.223:5000/pythontest:latest ."
                     sh "docker push 10.96.44.223:5000/pythontest:latest"
