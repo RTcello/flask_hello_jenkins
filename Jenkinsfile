@@ -2,9 +2,10 @@ pipeline {
     agent {
         kubernetes {
             // this label will be the prefix of the generated pod's name
-            label 'jenkins-agent-my-app-v4'
-            // le pod est detruit des la fin du build
-            idleMinutes 0
+            label 'jenkins-agent-my-app-v5'
+            // le pod est conserve 10 min : le cache du demon docker evite de
+            // retélécharger l'image de base a chaque build
+            idleMinutes 10
             yaml """
 apiVersion: v1
 kind: Pod
@@ -25,6 +26,11 @@ spec:
       tty: true
       securityContext:
         privileged: true
+    - name: kubectl
+      image: lachlanevenson/k8s-kubectl:v1.17.2
+      command:
+        - cat
+      tty: true
 """
         }
     }
@@ -46,6 +52,15 @@ spec:
                     sh "sleep 10"
                     sh "docker build -t registry.jenkins.svc.cluster.local:5000/pythontest:latest ."
                     sh "docker push registry.jenkins.svc.cluster.local:5000/pythontest:latest"
+                }
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                container('kubectl') {
+                    sh 'kubectl --server=https://kubernetes.default.svc --token=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token) --certificate-authority=/var/run/secrets/kubernetes.io/serviceaccount/ca.crt apply -f kubernetes/deployment.yaml'
+                    sh 'kubectl --server=https://kubernetes.default.svc --token=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token) --certificate-authority=/var/run/secrets/kubernetes.io/serviceaccount/ca.crt apply -f kubernetes/service.yaml'
                 }
             }
         }
