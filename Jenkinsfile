@@ -20,6 +20,12 @@ spec:
         }
     }
 
+    // active le declenchement automatique du job en cas de modification
+    // du depot, verification toutes les minutes
+    triggers {
+        pollSCM('* * * * *')
+    }
+
     stages {
         stage('Test python') {
             steps {
