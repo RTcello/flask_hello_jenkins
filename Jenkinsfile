@@ -2,7 +2,7 @@ pipeline {
     agent {
         kubernetes {
             // this label will be the prefix of the generated pod's name
-            label 'jenkins-agent-my-app-v3'
+            label 'jenkins-agent-my-app-v4'
             // le pod est detruit des la fin du build
             idleMinutes 0
             yaml """
@@ -23,7 +23,8 @@ spec:
       command:
         - cat
       tty: true
-      privileged: true
+      securityContext:
+        privileged: true
 """
         }
     }
