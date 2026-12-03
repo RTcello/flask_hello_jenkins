@@ -3,6 +3,9 @@ pipeline {
         kubernetes {
             // this label will be the prefix of the generated pod's name
             label 'jenkins-agent-my-app'
+            // le pod est detruit des la fin du build : evite la reutilisation
+            // d'un pod cree avec un ancien modele
+            idleMinutes 0
             yaml """
 apiVersion: v1
 kind: Pod
