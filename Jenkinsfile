@@ -2,28 +2,35 @@ pipeline {
     agent {
         kubernetes {
             // this label will be the prefix of the generated pod's name
-            label 'jenkins-agent-my-app'
+            label 'jenkins-agent-my-app-v2'
             // le pod est detruit des la fin du build
             idleMinutes 0
-
-            // Conteneur qui execute les tests python (image du Dockerfile)
-            containerTemplate {
-                name 'python'
-                image 'python:3.7'
-                command 'cat'
-                ttyEnabled true
-            }
-
-            // Conteneur qui construit et pousse l'image Docker
-            containerTemplate {
-                name 'docker'
-                image 'docker'
-                command 'cat'
-                ttyEnabled true
-            }
-
-            // Acces au demon Docker de la machine
-            hostPathVolume(hostPath: '/var/run/docker.sock', mountPath: '/var/run/docker.sock')
+            yaml """
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    component: ci
+spec:
+  containers:
+    - name: python
+      image: python:3.7
+      command:
+        - cat
+      tty: true
+    - name: docker
+      image: docker
+      command:
+        - cat
+      tty: true
+      volumeMounts:
+        - mountPath: /var/run/docker.sock
+          name: docker-sock
+  volumes:
+    - name: docker-sock
+      hostPath:
+        path: /var/run/docker.sock
+"""
         }
     }
 
